@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Monitoring Outbound - Eiger Store Pemuda Kebumen</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Konfigurasi Palet Warna Kustom Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            'eiger-gold': '#f4bf1e',
+            'eiger-navy': '#184666',
+            'eiger-mist': '#b5c2cd',
+            'eiger-slate': '#5b6e7f',
+            'eiger-midnight': '#0a2945',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f6f8;
+      color: #0a2945;
+    }
+
+    /* Transisi halus antar halaman wizard */
+    .step-section {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .step-hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .step-visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Styling kartu radio button aktif */
+    .radio-card input:checked + .radio-card-content {
+      border-color: #184666;
+      background-color: rgba(24, 70, 102, 0.06);
+      box-shadow: 0 0 0 2px #f4bf1e;
+    }
+    .radio-card input:checked + .radio-card-content .radio-dot {
+      border-color: #184666;
+      background-color: #184666;
+    }
+    .radio-card input:checked + .radio-card-content .radio-dot::after {
+      content: '';
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background-color: #f4bf1e;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================== HEADER / HERO ===================== -->
+  <header class="bg-eiger-midnight text-white border-b-4 border-eiger-gold shadow-md">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-eiger-midnight bg-eiger-gold px-3 py-1 rounded-full mb-3">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            Eiger Store Pemuda Kebumen
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight">
+            Selamat Datang di Dashboard Monitoring Outbound Eiger Store Pemuda Kebumen
+          </h1>
+          <p class="mt-2 text-sm text-eiger-mist">
+            Sistem pencatatan dan konfirmasi barang keluar (Retur Antar Toko, EA Delivery, &amp; EA Pickup).
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== KONTEN UTAMA ===================== -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Banner Peringatan Tipis (muncul jika SCRIPT_URL masih placeholder) -->
+    <div id="fallbackBanner" class="hidden bg-eiger-gold/15 border border-eiger-gold text-eiger-midnight rounded-xl px-4 py-3 text-xs sm:text-sm flex items-start sm:items-center gap-2.5 shadow-sm">
+      <svg class="w-4 h-4 text-eiger-navy shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+      </svg>
+      <p>
+        <span class="font-bold">Mode Uji Coba Lokal:</span> <code class="font-mono bg-white/70 px-1 rounded">SCRIPT_URL</code> belum diatur. Anda tetap bisa mencoba alur web menggunakan contoh Kode Site <span class="font-mono font-bold">2054</span> dan Article Code <span class="font-mono font-bold">910000001001</span>.
+      </p>
+    </div>
+
+    <!-- Indikator Progres Wizard (1 - 2 - 3) -->
+    <nav aria-label="Progress" class="bg-white border border-eiger-mist rounded-xl p-4 shadow-sm">
+      <ol class="flex items-center justify-between">
+        <!-- Step 1 -->
+        <li class="flex items-center gap-2 sm:gap-3 flex-1">
+          <span id="ind-step-1" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-eiger-navy text-white ring-4 ring-eiger-gold/40 shrink-0 transition-all">
+            1
+          </span>
+          <div class="min-w-0">
+            <p id="ind-label-1" class="text-xs sm:text-sm font-bold text-eiger-midnight truncate">Input Data</p>
+            <p class="hidden sm:block text-[11px] text-eiger-slate">Site &amp; Artikel</p>
+          </div>
+        </li>
+
+        <div id="ind-line-1" class="h-1 flex-1 mx-2 rounded-full bg-eiger-mist/60 transition-colors"></div>
+
+        <!-- Step 2 -->
+        <li class="flex items-center gap-2 sm:gap-3 flex-1 justify-center">
+          <span id="ind-step-2" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-eiger-mist/40 text-eiger-slate shrink-0 transition-all">
+            2
+          </span>
+          <div class="min-w-0">
+            <p id="ind-label-2" class="text-xs sm:text-sm font-semibold text-eiger-slate truncate">Konfirmasi</p>
+            <p class="hidden sm:block text-[11px] text-eiger-slate">Cek Detail Barang</p>
+          </div>
+        </li>
+
+        <div id="ind-line-2" class="h-1 flex-1 mx-2 rounded-full bg-eiger-mist/60 transition-colors"></div>
+
+        <!-- Step 3 -->
+        <li class="flex items-center gap-2 sm:gap-3 flex-1 justify-end">
+          <span id="ind-step-3" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-eiger-mist/40 text-eiger-slate shrink-0 transition-all">
+            3
+          </span>
+          <div class="min-w-0">
+            <p id="ind-label-3" class="text-xs sm:text-sm font-semibold text-eiger-slate truncate">Selesai</p>
+            <p class="hidden sm:block text-[11px] text-eiger-slate">Permintaan Tercatat</p>
+          </div>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- ===================== PAGE 1: INPUT DATA ===================== -->
+    <section id="step-1" class="step-section step-visible bg-white border border-eiger-mist rounded-xl p-5 sm:p-8 shadow-sm">
+      <div class="mb-6 pb-4 border-b border-eiger-mist/60">
+        <h2 class="text-lg sm:text-xl font-bold text-eiger-midnight">Form Permintaan Barang Outbound</h2>
+        <p class="text-sm text-eiger-slate mt-1">
+          Silakan lengkapi kode site toko tujuan, jenis outbound, kode artikel, dan jumlah barang yang diminta.
+        </p>
+      </div>
+
+      <!-- Notifikasi Error Validasi -->
+      <div id="errorAlert" class="hidden mb-5 bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-3 rounded-r-lg text-sm">
+        <p class="font-semibold" id="errorAlertText"></p>
+      </div>
+
+      <form id="outboundForm" class="space-y-6" novalidate>
+        <!-- Input Kode Site Toko -->
+        <div>
+          <label for="siteCode" class="block text-sm font-bold text-eiger-midnight mb-1.5">
+            Kode Site Toko <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="siteCode"
+            placeholder="Contoh: 2054"
+            autocomplete="off"
+            class="w-full px-4 py-3 rounded-lg border border-eiger-mist text-eiger-midnight placeholder-eiger-slate/70 focus:outline-none focus:ring-2 focus:ring-eiger-gold focus:border-eiger-navy text-sm sm:text-base transition"
+            required
+          />
+          <p class="text-xs text-eiger-slate mt-1.5">
+            Masukkan kode site toko tujuan sesuai data Eiger.
+          </p>
+        </div>
+
+        <!-- Radio Button Jenis Outbound -->
+        <div>
+          <span class="block text-sm font-bold text-eiger-midnight mb-2">
+            Jenis Outbound <span class="text-red-500">*</span>
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Retur Antar Toko -->
+            <label class="radio-card cursor-pointer">
+              <input type="radio" name="outboundType" value="Retur Antar Toko" class="sr-only" required />
+              <div class="radio-card-content border border-eiger-mist rounded-lg p-3.5 flex items-center gap-3 hover:border-eiger-navy transition h-full">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-eiger-mist flex items-center justify-center shrink-0"></span>
+                <div>
+                  <p class="text-sm font-bold text-eiger-midnight">Retur Antar Toko</p>
+                  <p class="text-[11px] text-eiger-slate">Perlu izin Store Head</p>
+                </div>
+              </div>
+            </label>
+
+            <!-- EA Delivery -->
+            <label class="radio-card cursor-pointer">
+              <input type="radio" name="outboundType" value="EA Delivery" class="sr-only" />
+              <div class="radio-card-content border border-eiger-mist rounded-lg p-3.5 flex items-center gap-3 hover:border-eiger-navy transition h-full">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-eiger-mist flex items-center justify-center shrink-0"></span>
+                <div>
+                  <p class="text-sm font-bold text-eiger-midnight">EA Delivery</p>
+                  <p class="text-[11px] text-eiger-slate">Pengiriman via kurir</p>
+                </div>
+              </div>
+            </label>
+
+            <!-- EA Pickup -->
+            <label class="radio-card cursor-pointer">
+              <input type="radio" name="outboundType" value="EA Pickup" class="sr-only" />
+              <div class="radio-card-content border border-eiger-mist rounded-lg p-3.5 flex items-center gap-3 hover:border-eiger-navy transition h-full">
+                <span class="radio-dot w-5 h-5 rounded-full border-2 border-eiger-mist flex items-center justify-center shrink-0"></span>
+                <div>
+                  <p class="text-sm font-bold text-eiger-midnight">EA Pickup</p>
+                  <p class="text-[11px] text-eiger-slate">Diambil langsung</p>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Article Code & Jumlah (2 Kolom di Desktop) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="articleCode" class="block text-sm font-bold text-eiger-midnight mb-1.5">
+              Article Code <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="articleCode"
+              placeholder="Contoh: 910000001001"
+              autocomplete="off"
+              class="w-full px-4 py-3 rounded-lg border border-eiger-mist text-eiger-midnight placeholder-eiger-slate/70 focus:outline-none focus:ring-2 focus:ring-eiger-gold focus:border-eiger-navy text-sm sm:text-base transition"
+              required
+            />
+            <p class="text-xs text-eiger-slate mt-1.5">
+              Masukkan 12 digit kode artikel barang yang dicari.
+            </p>
+          </div>
+
+          <div>
+            <label for="qtyInput" class="block text-sm font-bold text-eiger-midnight mb-1.5">
+              Jumlah Barang <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="number"
+              id="qtyInput"
+              min="1"
+              value="1"
+              class="w-full px-4 py-3 rounded-lg border border-eiger-mist text-eiger-midnight focus:outline-none focus:ring-2 focus:ring-eiger-gold focus:border-eiger-navy text-sm sm:text-base transition"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- Tombol Lanjut -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="submitLookupBtn"
+            class="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-eiger-navy hover:bg-eiger-midnight disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <svg id="lookupSpinner" class="hidden w-5 h-5 animate-spin text-eiger-gold" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <span id="lookupBtnText">Lanjut ke Konfirmasi</span>
+            <svg id="lookupArrowIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================== PAGE 2: KONFIRMASI PRODUK ===================== -->
+    <section id="step-2" class="step-section step-hidden bg-white border border-eiger-mist rounded-xl p-5 sm:p-8 shadow-sm">
+      <!-- Notifikasi Error Kirim Konfirmasi -->
+      <div id="confirmErrorAlert" class="hidden mb-5 bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-3 rounded-r-lg text-sm">
+        <p class="font-semibold" id="confirmErrorAlertText"></p>
+      </div>
+
+      <!-- Sapaan Site -->
+      <div class="mb-6 pb-5 border-b border-eiger-mist/60">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-eiger-navy bg-eiger-mist/30 px-2.5 py-1 rounded-md mb-2">
+          Kode Site: <span id="confirmSiteCode">-</span>
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-eiger-midnight">
+          Halo <span id="confirmSiteName" class="text-eiger-navy">-</span>...
+        </h2>
+        <p class="text-sm text-eiger-slate mt-1.5 leading-relaxed">
+          <span class="font-semibold text-eiger-midnight">Alamat Toko:</span>
+          <span id="confirmSiteAddress">-</span>
+        </p>
+      </div>
+
+      <!-- Detail Produk untuk Dikonfirmasi -->
+      <div class="bg-[#f4f6f8] border border-eiger-mist rounded-xl p-5 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-eiger-mist/70">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-eiger-midnight">
+            Konfirmasi Detail Produk
+          </h3>
+          <span id="confirmOutboundBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-eiger-gold text-eiger-midnight">
+            -
+          </span>
+        </div>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <dt class="text-xs font-semibold text-eiger-slate uppercase">Article Code</dt>
+            <dd id="confirmArticleCode" class="font-mono font-bold text-eiger-midnight text-base mt-0.5">-</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-semibold text-eiger-slate uppercase">Jumlah Barang</dt>
+            <dd class="font-bold text-eiger-navy text-base mt-0.5"><span id="confirmQty">-</span> pcs</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="text-xs font-semibold text-eiger-slate uppercase">Nama Artikel (Article Desc)</dt>
+            <dd id="confirmArticleDesc" class="font-bold text-eiger-midnight text-base mt-0.5">-</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="text-xs font-semibold text-eiger-slate uppercase">Jenis / Kategori (MC. LV 3)</dt>
+            <dd id="confirmArticleCategory" class="inline-block mt-1 font-semibold text-eiger-navy bg-white border border-eiger-mist px-3 py-1 rounded-md text-xs">-</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Box Informasi Penting -->
+      <div class="bg-eiger-gold/10 border-l-4 border-eiger-gold border border-eiger-mist/60 rounded-r-xl p-4 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-eiger-navy shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-sm text-eiger-midnight leading-relaxed">
+              <span class="font-bold">Informasi Penting:</span> Untuk proses Retur Antar Toko wajib mendapatkan izin terlebih dahulu dari Store Head (<span class="font-bold">Naufal Yazid</span>) melalui WhatsApp:
+              <span class="font-bold text-eiger-navy">0812-3388-7452</span>
+            </p>
+          </div>
+          <a
+            href="https://wa.me/6281233887452"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-eiger-navy hover:bg-eiger-midnight text-white text-xs font-bold shrink-0 transition"
+          >
+            <svg class="w-4 h-4 text-eiger-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            Hubungi WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <!-- Tombol Navigasi -->
+      <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pt-2">
+        <button
+          type="button"
+          id="backToStep1Btn"
+          class="px-6 py-3 rounded-lg border border-eiger-mist bg-white hover:bg-[#f4f6f8] text-eiger-navy font-bold text-sm transition"
+        >
+          Kembali
+        </button>
+        <button
+          type="button"
+          id="confirmProductBtn"
+          class="px-8 py-3 rounded-lg bg-eiger-gold hover:brightness-95 disabled:opacity-60 disabled:cursor-not-allowed text-eiger-midnight font-extrabold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <svg id="confirmSpinner" class="hidden w-5 h-5 animate-spin text-eiger-midnight" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <svg id="confirmCheckIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="confirmBtnText">Konfirmasi Produk</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== PAGE 3: SELESAI / TERIMA KASIH ===================== -->
+    <section id="step-3" class="step-section step-hidden bg-white border border-eiger-mist rounded-xl p-6 sm:p-10 shadow-sm text-center">
+      <!-- Ikon Centang Sukses -->
+      <div class="w-20 h-20 mx-auto rounded-full bg-eiger-navy flex items-center justify-center ring-8 ring-eiger-gold/30 mb-6">
+        <svg class="w-10 h-10 text-eiger-gold" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-eiger-midnight">Terima Kasih!</h2>
+      <p class="text-sm sm:text-base text-eiger-slate mt-2 max-w-md mx-auto">
+        Permintaan outbound Anda telah tercatat. Mohon ditunggu untuk barangnya selesai diproses.
+      </p>
+
+      <!-- Ringkasan Singkat Transaksi -->
+      <div class="mt-8 text-left bg-[#f4f6f8] border border-eiger-mist rounded-xl p-5 max-w-xl mx-auto">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-eiger-navy mb-3 pb-2 border-b border-eiger-mist/70">
+          Ringkasan Permintaan
+        </h3>
+        <dl class="space-y-2.5 text-sm">
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5">
+            <dt class="text-eiger-slate">Site Tujuan</dt>
+            <dd id="summarySite" class="font-bold text-eiger-midnight sm:text-right">-</dd>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5">
+            <dt class="text-eiger-slate">Jenis Outbound</dt>
+            <dd id="summaryOutbound" class="font-bold text-eiger-navy sm:text-right">-</dd>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5">
+            <dt class="text-eiger-slate">Article Code</dt>
+            <dd id="summaryArticleCode" class="font-mono font-bold text-eiger-midnight sm:text-right">-</dd>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5">
+            <dt class="text-eiger-slate">Nama Artikel</dt>
+            <dd id="summaryArticleDesc" class="font-semibold text-eiger-midnight sm:text-right">-</dd>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5">
+            <dt class="text-eiger-slate">Kategori (MC. LV 3)</dt>
+            <dd id="summaryArticleCategory" class="font-semibold text-eiger-navy sm:text-right">-</dd>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5 pt-2 border-t border-eiger-mist/70">
+            <dt class="text-eiger-slate font-semibold">Jumlah</dt>
+            <dd class="font-extrabold text-eiger-midnight sm:text-right"><span id="summaryQty">-</span> pcs</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Tombol Buat Permintaan Baru -->
+      <div class="mt-8">
+        <button
+          type="button"
+          id="newRequestBtn"
+          class="px-8 py-3.5 rounded-lg bg-eiger-navy hover:bg-eiger-midnight text-white font-bold text-sm sm:text-base shadow-sm transition"
+        >
+          Buat Permintaan Baru
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="mt-auto py-5 border-t border-eiger-mist/60 bg-white text-center">
+    <p class="text-xs font-medium text-eiger-slate">
+      Dikembangkan oleh <span class="font-bold text-eiger-midnight">Naufal Yazid Riyadi</span>
+    </p>
+  </footer>
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    /**
+     * KONFIGURASI GOOGLE APPS SCRIPT WEB APP
+     * Ganti nilai di bawah ini dengan URL Web App hasil Deploy Apps Script Anda.
+     */
+    const SCRIPT_URL = "TEMPEL_URL_WEB_APP_APPS_SCRIPT_DI_SINI";
+
+    // Data contoh lokal (fallback) jika SCRIPT_URL belum diatur
+    const FALLBACK_SITES = {
+      '2054': {
+        site: '2054',
+        siteName: 'EIGER Flagship Store Radio Dalam KYB',
+        address: 'JL.RADIO DALAM RAYA NO 80 JAKARTA SELATAN KEBAYORAN BARU Gandaria Utara JAKARTA SELATAN DKI JAKARTA 12140',
+      },
+    };
+    const FALLBACK_ARTICLES = {
+      '910000001001': {
+        articleCode: '910000001001',
+        articleDesc: 'RANSEL ENDOWMNET, BLU, NOS',
+        mcLv3: 'BAGS',
+      },
+    };
+
+    // State permintaan aktif
+    let currentRequest = null;
+
+    // Helper normalisasi input (string trimmed)
+    const normalizeKey = (val) => String(val ?? '').trim();
+
+    // Helper cek apakah SCRIPT_URL sudah dikonfigurasi
+    function isScriptUrlConfigured() {
+      return (
+        SCRIPT_URL &&
+        SCRIPT_URL.trim() !== '' &&
+        SCRIPT_URL !== 'TEMPEL_URL_WEB_APP_APPS_SCRIPT_DI_SINI' &&
+        SCRIPT_URL.startsWith('http')
+      );
+    }
+
+    // Tampilkan banner peringatan tipis jika SCRIPT_URL masih placeholder
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!isScriptUrlConfigured()) {
+        document.getElementById('fallbackBanner').classList.remove('hidden');
+      }
+    });
+
+    /**
+     * Navigasi Wizard 3 Langkah + Update Indikator Progres
+     */
+    function goToStep(stepNumber) {
+      [1, 2, 3].forEach((n) => {
+        const section = document.getElementById(`step-${n}`);
+        if (n === stepNumber) {
+          section.classList.remove('step-hidden');
+          section.classList.add('step-visible');
+        } else {
+          section.classList.remove('step-visible');
+          section.classList.add('step-hidden');
+        }
+
+        const badge = document.getElementById(`ind-step-${n}`);
+        const label = document.getElementById(`ind-label-${n}`);
+
+        if (n < stepNumber) {
+          // Selesai
+          badge.className = 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-eiger-gold text-eiger-midnight shrink-0 transition-all';
+          badge.innerHTML = '&#10003;';
+          label.className = 'text-xs sm:text-sm font-bold text-eiger-midnight truncate';
+        } else if (n === stepNumber) {
+          // Aktif
+          badge.className = 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-eiger-navy text-white ring-4 ring-eiger-gold/40 shrink-0 transition-all';
+          badge.textContent = n;
+          label.className = 'text-xs sm:text-sm font-bold text-eiger-midnight truncate';
+        } else {
+          // Belum tercapai
+          badge.className = 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-eiger-mist/40 text-eiger-slate shrink-0 transition-all';
+          badge.textContent = n;
+          label.className = 'text-xs sm:text-sm font-semibold text-eiger-slate truncate';
+        }
+      });
+
+      document.getElementById('ind-line-1').className =
+        stepNumber >= 2 ? 'h-1 flex-1 mx-2 rounded-full bg-eiger-gold transition-colors' : 'h-1 flex-1 mx-2 rounded-full bg-eiger-mist/60 transition-colors';
+      document.getElementById('ind-line-2').className =
+        stepNumber >= 3 ? 'h-1 flex-1 mx-2 rounded-full bg-eiger-gold transition-colors' : 'h-1 flex-1 mx-2 rounded-full bg-eiger-mist/60 transition-colors';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showError(message) {
+      const alertBox = document.getElementById('errorAlert');
+      const alertText = document.getElementById('errorAlertText');
+      alertText.textContent = message;
+      alertBox.classList.remove('hidden');
+    }
+
+    function hideError() {
+      document.getElementById('errorAlert').classList.add('hidden');
+    }
+
+    function showConfirmError(message) {
+      const alertBox = document.getElementById('confirmErrorAlert');
+      const alertText = document.getElementById('confirmErrorAlertText');
+      alertText.textContent = message;
+      alertBox.classList.remove('hidden');
+    }
+
+    function hideConfirmError() {
+      document.getElementById('confirmErrorAlert').classList.add('hidden');
+    }
+
+    function setLookupLoading(isLoading) {
+      const btn = document.getElementById('submitLookupBtn');
+      const spinner = document.getElementById('lookupSpinner');
+      const arrow = document.getElementById('lookupArrowIcon');
+      const text = document.getElementById('lookupBtnText');
+      btn.disabled = isLoading;
+      spinner.classList.toggle('hidden', !isLoading);
+      arrow.classList.toggle('hidden', isLoading);
+      text.textContent = isLoading ? 'Mencari data site & artikel...' : 'Lanjut ke Konfirmasi';
+    }
+
+    function setConfirmLoading(isLoading) {
+      const btn = document.getElementById('confirmProductBtn');
+      const backBtn = document.getElementById('backToStep1Btn');
+      const spinner = document.getElementById('confirmSpinner');
+      const checkIcon = document.getElementById('confirmCheckIcon');
+      const text = document.getElementById('confirmBtnText');
+      btn.disabled = isLoading;
+      backBtn.disabled = isLoading;
+      spinner.classList.toggle('hidden', !isLoading);
+      checkIcon.classList.toggle('hidden', isLoading);
+      text.textContent = isLoading ? 'Menyimpan permintaan...' : 'Konfirmasi Produk';
+    }
+
+    /**
+     * Submit Form Page 1 -> Lookup ke Google Apps Script (atau fallback) & Pindah ke Page 2
+     */
+    document.getElementById('outboundForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+
+      const siteCode = normalizeKey(document.getElementById('siteCode').value);
+      const selectedRadio = document.querySelector('input[name="outboundType"]:checked');
+      const articleCode = normalizeKey(document.getElementById('articleCode').value);
+      const qty = parseInt(document.getElementById('qtyInput').value, 10);
+
+      if (!siteCode) {
+        return showError('Silakan masukkan Kode Site Toko terlebih dahulu.');
+      }
+      if (!selectedRadio) {
+        return showError('Silakan pilih salah satu Jenis Outbound.');
+      }
+      if (!articleCode) {
+        return showError('Silakan masukkan Article Code barang yang dicari.');
+      }
+      if (isNaN(qty) || qty < 1) {
+        return showError('Jumlah barang harus minimal 1.');
+      }
+
+      setLookupLoading(true);
+      try {
+        let data;
+        if (!isScriptUrlConfigured()) {
+          // Mode uji coba lokal (fallback)
+          data = {
+            ok: true,
+            site: FALLBACK_SITES[siteCode] || null,
+            article: FALLBACK_ARTICLES[articleCode] || null,
+          };
+        } else {
+          const url = `${SCRIPT_URL}?action=lookup&site=${encodeURIComponent(siteCode)}&article=${encodeURIComponent(articleCode)}`;
+          const response = await fetch(url);
+          data = await response.json();
+        }
+
+        if (!data || !data.ok) {
+          return showError(data?.error || 'Terjadi kesalahan saat mengambil data dari server.');
+        }
+
+        if (!data.site) {
+          return showError('Kode Site tidak ditemukan.');
+        }
+        if (!data.article) {
+          return showError('Article Code tidak ditemukan.');
+        }
+
+        currentRequest = {
+          site: {
+            code: data.site.site || siteCode,
+            name: data.site.siteName || '-',
+            address: data.site.address || '-',
+          },
+          outboundType: selectedRadio.value,
+          article: {
+            code: data.article.articleCode || articleCode,
+            desc: data.article.articleDesc || '-',
+            category: data.article.mcLv3 || '-',
+          },
+          qty,
+        };
+
+        // Isi konten Page 2
+        document.getElementById('confirmSiteCode').textContent = currentRequest.site.code;
+        document.getElementById('confirmSiteName').textContent = currentRequest.site.name;
+        document.getElementById('confirmSiteAddress').textContent = currentRequest.site.address;
+        document.getElementById('confirmOutboundBadge').textContent = currentRequest.outboundType;
+        document.getElementById('confirmArticleCode').textContent = currentRequest.article.code;
+        document.getElementById('confirmArticleDesc').textContent = currentRequest.article.desc;
+        document.getElementById('confirmArticleCategory').textContent = currentRequest.article.category;
+        document.getElementById('confirmQty').textContent = currentRequest.qty;
+
+        hideConfirmError();
+        goToStep(2);
+      } catch (err) {
+        console.error(err);
+        showError('Gagal terhubung ke server Google Apps Script. Periksa koneksi internet atau URL Web App Anda.');
+      } finally {
+        setLookupLoading(false);
+      }
+    });
+
+    // Tombol Kembali (Page 2 -> Page 1)
+    document.getElementById('backToStep1Btn').addEventListener('click', () => {
+      hideConfirmError();
+      goToStep(1);
+    });
+
+    // Tombol Konfirmasi Produk (Page 2 -> POST ke Apps Script & Pindah ke Page 3)
+    document.getElementById('confirmProductBtn').addEventListener('click', async () => {
+      if (!currentRequest) return;
+      hideConfirmError();
+
+      setConfirmLoading(true);
+      try {
+        const payload = {
+          siteCode: currentRequest.site.code,
+          siteName: currentRequest.site.name,
+          address: currentRequest.site.address,
+          outboundType: currentRequest.outboundType,
+          articleCode: currentRequest.article.code,
+          articleDesc: currentRequest.article.desc,
+          mcLv3: currentRequest.article.category,
+          qty: currentRequest.qty,
+        };
+
+        if (isScriptUrlConfigured()) {
+          await fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+          });
+        }
+
+        document.getElementById('summarySite').textContent = `${currentRequest.site.code} - ${currentRequest.site.name}`;
+        document.getElementById('summaryOutbound').textContent = currentRequest.outboundType;
+        document.getElementById('summaryArticleCode').textContent = currentRequest.article.code;
+        document.getElementById('summaryArticleDesc').textContent = currentRequest.article.desc;
+        document.getElementById('summaryArticleCategory').textContent = currentRequest.article.category;
+        document.getElementById('summaryQty').textContent = currentRequest.qty;
+
+        goToStep(3);
+      } catch (err) {
+        console.error(err);
+        showConfirmError('Gagal mengirim konfirmasi ke server. Silakan coba lagi.');
+      } finally {
+        setConfirmLoading(false);
+      }
+    });
+
+    // Tombol Buat Permintaan Baru (Page 3 -> Reset & Page 1)
+    document.getElementById('newRequestBtn').addEventListener('click', () => {
+      document.getElementById('outboundForm').reset();
+      document.getElementById('qtyInput').value = 1;
+      hideError();
+      hideConfirmError();
+      currentRequest = null;
+      goToStep(1);
+    });
+  </script>
+</body>
+</html>
